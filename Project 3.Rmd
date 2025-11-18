@@ -1,0 +1,44 @@
+---
+title: "Project 3"
+author: "Andrew Quan"
+date: "2025-11-18"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Data Cleaning
+
+```{r}
+library(ggplot2)
+library(tidyverse)
+
+
+dataset <- read_csv("Sound_Ordinance_Permits_20251118.csv")
+permits <- select(dataset, PERMIT_NUMBER, FOLDER_NAME, SUB_TYPE, AMPLIFIED_SOUND_DISTRICT, CALENDAR_YEAR_FOLDER_CREATED, CAPACITY,DECIBEL_LEVEL, SQUARE_FOOTAGE) 
+
+types_to_keep <- c("Concrete Pouring", 
+                   "Outdoor Music Venue", 
+                   "Advertising Sound Amplification", 
+                   "Private Sound Amplification")
+filteredPermits <- permits %>% 
+  filter(SUB_TYPE %in% types_to_keep) %>%
+  filter(!is.na(DECIBEL_LEVEL)) %>% 
+  filter(!is.na(SQUARE_FOOTAGE)) %>% 
+  mutate(CAPACITY = as.integer(CAPACITY)) %>% 
+  filter(!is.na(CAPACITY)) %>% 
+  filter(CAPACITY >= 20) %>% 
+  filter(SQUARE_FOOTAGE > 100)
+
+ggpermits = ggplot(filteredPermits)  
+
+
+```
+
+## Research Question 1
+
+```{r}
+ggpermits + geom_point(aes(x = CAPACITY, y = DECIBEL_LEVEL))
+```
